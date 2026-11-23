@@ -7,9 +7,7 @@ let allAnswers = [];
 function showMessage(text, color) {
   const messageBox = document.getElementById("message");
   messageBox.textContent = text;
-  messageBox.style.color = color;
-}
-
+  messageBox.style.color = color;}
 function compressImage(file) {
   return new Promise(function (resolve, reject) {
     const reader = new FileReader();
@@ -33,6 +31,7 @@ function compressImage(file) {
         canvas.height = height;
 
         const ctx = canvas.getContext("2d");
+
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
@@ -52,7 +51,8 @@ function compressImage(file) {
     };
 
     reader.readAsDataURL(file);
-  });}
+  });
+}
 function createImagePicker(initialValues) {
   const MAX_IMAGES = 6;
   let images = [];
@@ -87,6 +87,7 @@ function createImagePicker(initialValues) {
   wrapper.appendChild(hint);
   wrapper.appendChild(status);
   wrapper.appendChild(previewBox);
+
   function refresh() {
     previewBox.innerHTML = "";
 
@@ -179,8 +180,7 @@ function getRowImages(row) {
   if (Array.isArray(row.images) && row.images.length > 0) {
     return row.images;
   }
-  return row.multimedia ? [row.multimedia] : [];
-}
+  return row.multimedia ? [row.multimedia] : [];}
 function mountSimplePicker(value) {
   const container = document.getElementById("s_imageBox");
   container.innerHTML = "";
@@ -200,9 +200,7 @@ function toggleFields() {
     document.getElementById("vqFields").style.display = "block";
     if (document.getElementsByClassName("rowBox").length === 0) {
       addRow();
-    }
-  }
-}=
+    }}}
 function addRow(rowData) {
   const container = document.getElementById("rowsContainer");
   const rowNumber = container.children.length + 1;
@@ -233,6 +231,7 @@ function addRow(rowData) {
   box.querySelector(".r_imageBox").appendChild(picker.element);
   box.imagePicker = picker;
 
+
   if (rowData) {
     box.querySelector(".r_wd").value = rowData.wd || "";
     box.querySelector(".r_vd").value = rowData.vd || "";
@@ -255,6 +254,7 @@ function renumberRows() {
     headings[i].textContent = "Row " + (i + 1);
   }
 }
+
 function collectRows() {
   const boxes = document.getElementsByClassName("rowBox");
   const rows = [];
@@ -268,6 +268,8 @@ function collectRows() {
     const timeText = box.querySelector(".r_time").value;
     const isQuestion = box.querySelector(".r_isQuestion").checked;
     const answer = box.querySelector(".r_answer").value.trim();
+
+
     if (vd === "" && images.length === 0 && video === "" && studyMaterials === "") {
       showMessage("Row " + (i + 1) + ": add at least a VD, an image, a video link or study materials.", "red");
       return null;
@@ -276,6 +278,7 @@ function collectRows() {
       showMessage("Row " + (i + 1) + ": Time is required.", "red");
       return null;
     }
+
     if (isQuestion && vd === "") {
       showMessage("Row " + (i + 1) + ": a question needs a VD (the question text).", "red");
       return null;
@@ -294,10 +297,12 @@ function collectRows() {
       time: Number(timeText),
       isQuestion: isQuestion,
       answer: answer
-    });}
+    });
+  }
 
   return rows;
-}=
+}
+
 function saveSlide() {
   const type = document.getElementById("slideType").value;
   const title = document.getElementById("title").value.trim();
@@ -314,6 +319,7 @@ function saveSlide() {
       showMessage("Title is required for a simple slide.", "red");
       return;
     }
+  
     if (text === "" && vd === "" && images.length === 0 && video === "") {
       showMessage("Add some text, a VD, an image or a video link.", "red");
       return;
@@ -353,6 +359,7 @@ function saveSlide() {
   const isEditing = editingId !== null;
   const url = isEditing ? API_URL + "/api/slides/" + editingId : API_URL + "/api/slides";
   const method = isEditing ? "PUT" : "POST";
+
   const saveBtn = document.getElementById("saveBtn");
   saveBtn.disabled = true;
 
@@ -390,6 +397,7 @@ function saveSlide() {
       saveBtn.disabled = false;
     });
 }
+
 function resetFields() {
   document.getElementById("title").value = "";
   document.getElementById("s_text").value = "";
@@ -407,6 +415,7 @@ function clearForm() {
     addRow();
   }
 }
+
 function startEdit(slide) {
   editingId = slide._id;
 
@@ -425,6 +434,7 @@ function startEdit(slide) {
     document.getElementById("s_time").value = slide.time;
     mountSimplePicker(getSlideImages(slide));
   } else {
+  
     document.getElementById("rowsContainer").innerHTML = "";
     for (let i = 0; i < slide.rows.length; i++) {
       addRow(slide.rows[i]);
@@ -441,6 +451,7 @@ function startEdit(slide) {
   showMessage("", "");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
 function exitEditMode() {
   editingId = null;
 
@@ -455,6 +466,7 @@ function cancelEdit() {
   exitEditMode();
   showMessage("Edit cancelled.", "#555");
 }
+
 function getSlideLabel(slide) {
   if (slide.title) {
     return slide.title;
@@ -468,16 +480,14 @@ function getSlideLabel(slide) {
     }
   }
 
-  return "(untitled)";
-}=
+  return "(untitled)";}
 function addPreviewParagraph(parent, text, className) {
   const p = document.createElement("p");
   p.textContent = text;
   if (className) {
     p.className = className;
   }
-  parent.appendChild(p);
-}
+  parent.appendChild(p);}
 function addPreviewImage(parent, imageValue) {
   const img = document.createElement("img");
   img.className = "previewImg";
@@ -559,8 +569,6 @@ function addPreviewVideo(parent, url) {
 function showPreview(slide, itemElement) {
   const box = document.getElementById("slidePreview");
   box.innerHTML = "";
-
-  // বর্তমান বাছাই করা slide-টাকে তালিকায় হাইলাইট করা
   const allItems = document.getElementsByClassName("slideItem");
   for (let i = 0; i < allItems.length; i++) {
     allItems[i].classList.remove("selected");
@@ -602,6 +610,7 @@ function showPreview(slide, itemElement) {
       }
 
       if (row.isQuestion) {
+
         const input = document.createElement("input");
         input.type = "text";
         input.placeholder = "Type your answer";
@@ -654,8 +663,7 @@ function showPreview(slide, itemElement) {
 
 function clearPreview() {
   document.getElementById("slidePreview").innerHTML =
-    "<span class='previewHint'>No slide selected yet.</span>";
-}
+    "<span class='previewHint'>No slide selected yet.</span>";}
 function findSlideLabelById(slideId) {
   if (!slideId) {
     return "-";
@@ -666,8 +674,7 @@ function findSlideLabelById(slideId) {
       return getSlideLabel(allSlides[i]);
     }
   }
-  return "(deleted slide)";
-}
+  return "(deleted slide)";}
 function addAnswerCell(row, text, className) {
   const cell = document.createElement("td");
   cell.textContent = text;
@@ -676,8 +683,7 @@ function addAnswerCell(row, text, className) {
     cell.className = className;
   }
 
-  row.appendChild(cell);
-}
+  row.appendChild(cell);}
 function loadAnswers() {
   const box = document.getElementById("answersBox");
   const summary = document.getElementById("answersSummary");
@@ -690,8 +696,7 @@ function loadAnswers() {
       box.innerHTML = "";
 
       if (!Array.isArray(answers)) {
-        throw new Error("Unexpected reply from the server");
-      }
+        throw new Error("Unexpected reply from the server");}
       allAnswers = answers;
 
       if (answers.length === 0) {
@@ -761,8 +766,7 @@ function loadAnswers() {
     .catch(function () {
       summary.textContent = "";
       box.textContent = "Could not load the answers. Is the backend running?";
-    });
-}
+    });}
 function csvCell(value) {
   let text = String(value === undefined || value === null ? "" : value);
 
@@ -771,11 +775,9 @@ function csvCell(value) {
   }
 
   if (/[",\r\n]/.test(text)) {
-    text = "\"" + text.replace(/"/g, "\"\"") + "\"";
-  }
+    text = "\"" + text.replace(/"/g, "\"\"") + "\"";}
 
-  return text;
-}
+  return text;}
 function downloadAnswersCsv() {
   if (allAnswers.length === 0) {
     alert("There are no answers to download yet.");
@@ -804,9 +806,7 @@ function downloadAnswersCsv() {
       answer.isCorrect === true ? "Correct" : "Wrong"
     ];
 
-    lines.push(cells.map(csvCell).join(","));
-  }
-
+    lines.push(cells.map(csvCell).join(","));}
   const csvText = "\uFEFF" + lines.join("\r\n");
 
   const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
@@ -823,8 +823,7 @@ function downloadAnswersCsv() {
   link.click();
   document.body.removeChild(link);
 
-  URL.revokeObjectURL(url);
-}
+  URL.revokeObjectURL(url);}
 function loadSlideList() {
   const listBox = document.getElementById("slideList");
 
@@ -902,8 +901,7 @@ function loadSlideList() {
     })
     .catch(function () {
       listBox.textContent = "Could not load slides. Is the backend running?";
-    });
-}
+    });}
 function moveSlide(index, direction) {
   const target = index + direction;
 
@@ -984,8 +982,7 @@ function deleteSlide(id, name) {
     .catch(function (error) {
       console.log("Delete error:", error);
       showMessage("Could not delete the slide: " + error.message, "red");
-    });
-}
+    });}
 
 document.getElementById("slideType").addEventListener("change", toggleFields);
 document.getElementById("addRowBtn").addEventListener("click", function () {
