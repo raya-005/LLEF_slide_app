@@ -114,9 +114,6 @@
     color: #7a5c00;
   }
 
-  /* ============================
-     ছবি বাছাই করার অংশ
-     ============================ */
   .imagePicker {
     border: 1px solid #ddd;
     border-radius: 6px;
@@ -179,7 +176,6 @@
     color: #888;
     font-style: italic;
   }
-
   .answersWrap {
     overflow-x: auto;
   }
@@ -219,13 +215,11 @@
     font-weight: bold;
     color: #2c3e50;
   }
-
   .answersButtons {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
   }
-
   .previewSlide {
     display: flex;
     flex-direction: column;
@@ -369,6 +363,8 @@
     <div id="slideList">Loading...</div>
     <div class="answersButtons">
       <button type="button" class="secondary small" id="downloadBackupBtn">Download backup of all slides</button>
+      <button type="button" class="secondary small" id="restoreBackupBtn">Restore slides from a backup file</button>
+      <input type="file" id="restoreFileInput" accept=".json,application/json" style="display: none;">
     </div>
     <p class="previewHint" id="backupStatus"></p>
   </div>
