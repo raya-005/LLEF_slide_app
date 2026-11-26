@@ -20,7 +20,9 @@
   #slideBox {
     display: flex;
     flex-direction: column;
-    width: 900px;
+    flex: 0 1 900px;
+    min-width: 0;
+    max-width: 900px;
     min-height: 500px;
     background-color: white;
     border-radius: 14px;
@@ -96,6 +98,67 @@
     transition: transform 0.15s;}
   #prevBtn:hover, #nextBtn:hover {
     transform: scale(1.1);}
+  #prevBtn:disabled, #nextBtn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    transform: none;}
+  #progressBar {
+    width: 100%;
+    max-width: 400px;
+    height: 8px;
+    margin: 8px auto 0 auto;
+    background-color: #cfd8e0;
+    border-radius: 4px;
+    overflow: hidden;}
+  #progressFill {
+    width: 0%;
+    height: 100%;
+    background-color: #2c3e50;
+    border-radius: 4px;
+    transition: width 0.3s;}
+  #jumpRow {
+    margin-top: 14px;
+    font-size: 14px;
+    color: #555;}
+  #jumpSelect {
+    font-size: 14px;
+    padding: 6px 8px;
+    margin-left: 6px;
+    max-width: 260px;
+    border-radius: 6px;
+    border: 1px solid #ccc;}
+  .keyHint {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #888;}
+  @media (max-width: 700px) {
+    body {
+      padding: 16px 8px;}
+    #container {
+      gap: 6px;}
+    #slideBox {
+      min-height: 380px;}
+    .slideHeader {
+      padding: 14px 14px;
+      font-size: 20px;
+      letter-spacing: 0;}
+    .slideBody {
+      padding: 18px 12px;}
+    .slideBody p {
+      font-size: 18px;}
+    .slideBody img {
+      max-width: 100%;}
+    .slideFooter {
+      padding: 10px 12px;}
+    #prevBtn, #nextBtn {
+      font-size: 16px;
+      padding: 8px 10px;
+      flex-shrink: 0;}
+    .vqInputBox {
+      width: 100%;
+      max-width: 260px;}
+    .keyHint {
+      display: none;}}
   #speakBtn {
     margin-top: 20px;
     font-size: 15px;
@@ -136,7 +199,13 @@
     <button id="nextBtn">&#10095;</button>
 </div>
 <p id="progressText"></p>
+<div id="progressBar"><div id="progressFill"></div></div>
+<p id="jumpRow">
+  <label for="jumpSelect">Go to slide:</label>
+  <select id="jumpSelect"></select>
+</p>
 <button id="speakBtn">🔊 Replay Audio</button>
+<p class="keyHint">Keyboard: ← → change slide, Space or ↓ shows the next part.</p>
 <script src="script.js"></script>
 </body>
 </html>

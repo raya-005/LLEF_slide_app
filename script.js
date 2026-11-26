@@ -50,6 +50,7 @@ function loadSlides() {
     })
     .then(function (data) {
       slides = data;
+      buildJumpList();
       showSlide();
     })
     .catch(function (error) {
@@ -77,6 +78,7 @@ function getHeaderTitle(slide) {
 
   return "";
 }
+
 function getSlideImages(slide) {
   if (Array.isArray(slide.images) && slide.images.length > 0) {
     return slide.images;
@@ -89,8 +91,6 @@ function getRowImages(row) {
   }
   return row.multimedia ? [row.multimedia] : [];
 }
-// ভিডিওর লিংক বুঝে নেওয়া: YouTube হলে ভেতরে চলে (embed), সরাসরি .mp4/.webm ফাইল হলে video player,
-// অন্য যেকোনো লিংক (যেমন YouTube clip) নতুন tab-এ খোলার বাটন হয়ে দেখায়
 function getVideoInfo(url) {
   let parsed;
   try {
@@ -210,7 +210,26 @@ function buildPartsForSlide(slide) {
 
   return parts;}
 function getSpokenText(part) {
-  return part.vd || part.simpleText || "";
+  return part.vd || part.simpleText || "";}
+function buildJumpList() {
+  const select = document.getElementById("jumpSelect");
+  select.innerHTML = "";
+
+  for (let i = 0; i < slides.length; i++) {
+    const option = document.createElement("option");
+    option.value = String(i);
+    option.textContent = (i + 1) + ". " + getHeaderTitle(slides[i]);
+    select.appendChild(option);
+  }
+}
+function updateNavigation() {
+  const total = slides.length;
+  const percent = total > 0 ? ((currentIndex + 1) / total) * 100 : 0;
+
+  document.getElementById("progressFill").style.width = percent + "%";
+  document.getElementById("jumpSelect").value = String(currentIndex);
+  document.getElementById("prevBtn").disabled = currentIndex <= 0;
+  document.getElementById("nextBtn").disabled = currentIndex >= total - 1;
 }
 
 function showSlide() {
@@ -225,6 +244,7 @@ function showSlide() {
 
   document.getElementById("progressText").textContent =
     "Slide " + (currentIndex + 1) + " of " + slides.length;
+  updateNavigation();
 
   const headerTitle = getHeaderTitle(slide);
   const box = document.getElementById("slideBox");
@@ -395,6 +415,35 @@ function playAudio() {
 
   if (textToSpeak !== "") {
     speakText(textToSpeak);}}
+
+document.getElementById("jumpSelect").addEventListener("change", function (event) {
+  const target = Number(event.target.value);
+
+  if (target >= 0 && target < slides.length) {
+    currentIndex = target;
+    showSlide();
+    event.target.blur();
+  }});
+document.addEventListener("keydown", function (event) {
+  if (event.ctrlKey || event.altKey || event.metaKey) {
+    return;
+  }
+
+  const tag = event.target && event.target.tagName ? event.target.tagName : "";
+
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+    return;
+  }
+
+  if (event.key === "ArrowRight") {
+    goNext();
+  } else if (event.key === "ArrowLeft") {
+    goPrev();
+  } else if ((event.key === " " || event.key === "ArrowDown") && tag !== "BUTTON") {
+    event.preventDefault();
+    revealNextPart();
+  }
+});
 
 document.getElementById("nextBtn").addEventListener("click", goNext);
 document.getElementById("prevBtn").addEventListener("click", goPrev);
