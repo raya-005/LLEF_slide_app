@@ -1,5 +1,7 @@
 let slides = [];
 let currentIndex = 0;
+const LAST_SLIDE_KEY = "llefLastSlideId";
+let resumeNoteState = 0;
 let currentParts = [];
 let partIndex = -1;
 const SHOW_ONLY_CURRENT_ROW = true;
@@ -44,12 +46,13 @@ function loadSlides() {
     "<div class='slideBody'><p>Loading slides... The server may take up to a minute to wake up.</p></div>" +
     "<div class='slideFooter'></div>";
 
-  fetch("https://llef-slide-app.onrender.com/api/slides")
+  fetch("https://llef-slide-app.onrender.com/api/slides?published=true")
     .then(function (response) {
       return response.json();
     })
     .then(function (data) {
       slides = data;
+      resumeFromSavedSlide();
       buildJumpList();
       showSlide();
     })
@@ -78,7 +81,6 @@ function getHeaderTitle(slide) {
 
   return "";
 }
-
 function getSlideImages(slide) {
   if (Array.isArray(slide.images) && slide.images.length > 0) {
     return slide.images;
@@ -89,8 +91,7 @@ function getRowImages(row) {
   if (Array.isArray(row.images) && row.images.length > 0) {
     return row.images;
   }
-  return row.multimedia ? [row.multimedia] : [];
-}
+  return row.multimedia ? [row.multimedia] : [];}
 function getVideoInfo(url) {
   let parsed;
   try {
@@ -210,7 +211,37 @@ function buildPartsForSlide(slide) {
 
   return parts;}
 function getSpokenText(part) {
-  return part.vd || part.simpleText || "";}
+  return part.vd || part.simpleText || "";
+}
+
+function readSavedSlideId() {
+  try {
+    return localStorage.getItem(LAST_SLIDE_KEY);
+  } catch (e) {
+    return null;
+  }
+}
+function saveSlideId(id) {
+  try {
+    localStorage.setItem(LAST_SLIDE_KEY, id);
+  } catch (e) {
+
+  }}
+function resumeFromSavedSlide() {
+  const savedId = readSavedSlideId();
+
+  if (!savedId) {
+    return;
+  }
+
+  for (let i = 1; i < slides.length; i++) {
+    if (slides[i]._id === savedId) {
+      currentIndex = i;
+      resumeNoteState = 1;
+      return;
+    }
+  }
+}
 function buildJumpList() {
   const select = document.getElementById("jumpSelect");
   select.innerHTML = "";
@@ -222,6 +253,7 @@ function buildJumpList() {
     select.appendChild(option);
   }
 }
+
 function updateNavigation() {
   const total = slides.length;
   const percent = total > 0 ? ((currentIndex + 1) / total) * 100 : 0;
@@ -245,6 +277,11 @@ function showSlide() {
   document.getElementById("progressText").textContent =
     "Slide " + (currentIndex + 1) + " of " + slides.length;
   updateNavigation();
+  saveSlideId(slide._id);
+  document.getElementById("resumeNote").style.display = resumeNoteState === 1 ? "block" : "none";
+  if (resumeNoteState === 1) {
+    resumeNoteState = 2;
+  }
 
   const headerTitle = getHeaderTitle(slide);
   const box = document.getElementById("slideBox");
@@ -423,7 +460,8 @@ document.getElementById("jumpSelect").addEventListener("change", function (event
     currentIndex = target;
     showSlide();
     event.target.blur();
-  }});
+  }
+});
 document.addEventListener("keydown", function (event) {
   if (event.ctrlKey || event.altKey || event.metaKey) {
     return;
@@ -443,6 +481,11 @@ document.addEventListener("keydown", function (event) {
     event.preventDefault();
     revealNextPart();
   }
+});
+
+document.getElementById("restartBtn").addEventListener("click", function () {
+  currentIndex = 0;
+  showSlide();
 });
 
 document.getElementById("nextBtn").addEventListener("click", goNext);

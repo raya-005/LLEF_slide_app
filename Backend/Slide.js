@@ -54,6 +54,9 @@ const slideSchema = new mongoose.Schema({
     default: 0},
   order: {
     type: Number},
+  published: {
+    type: Boolean,
+    default: true},
   rows: [rowSchema]});
 const Slide = mongoose.model("Slide", slideSchema);
 module.exports = Slide;

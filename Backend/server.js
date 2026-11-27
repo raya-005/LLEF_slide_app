@@ -39,6 +39,7 @@ function readImages(images, legacy) {
   if (list.length === 0 && !isBlank(legacy)) {
     list = [legacy];}
   return list;}
+
 function cleanVideo(value) {
   if (isBlank(value)) {
     return { value: "" };}
@@ -86,6 +87,7 @@ function buildSlideData(body) {
         images: images,
         video: video.value,
         time: Number(body.time),
+        published: body.published !== false,
         rows: []}};}
   if (!Array.isArray(body.rows) || body.rows.length === 0) {
     return { error: "A vq slide needs at least one row." };}
@@ -138,11 +140,13 @@ function buildSlideData(body) {
       images: [],
       video: "",
       time: 0,
+      published: body.published !== false,
       rows: rows}};}
 
 app.get("/api/slides", async function (req, res) {
   try {
-    const slidesFromDB = await Slide.find();
+    const filter = req.query.published === "true" ? { published: { $ne: false } } : {};
+    const slidesFromDB = await Slide.find(filter);
     slidesFromDB.sort(function (a, b) {
       const oa = typeof a.order === "number" ? a.order : -1;
       const ob = typeof b.order === "number" ? b.order : -1;
@@ -161,7 +165,6 @@ app.post("/api/slides", async function (req, res) {
       return res.status(400).json({ message: result.error });
     }
 
-    // নতুন slide সবার শেষে বসে
     const last = await Slide.findOne({ order: { $type: "number" } }).sort({ order: -1 });
     result.data.order = last ? last.order + 1 : 0;
 
@@ -193,6 +196,26 @@ app.post("/api/slides-order", async function (req, res) {
     }
     console.log("Error saving order:", error);
     res.status(500).json({ message: "Error saving order" });}});
+app.put("/api/slides/:id/published", async function (req, res) {
+  try {
+    if (typeof req.body.published !== "boolean") {
+      return res.status(400).json({ message: "published must be true or false." });}
+
+    const updated = await Slide.findByIdAndUpdate(
+      req.params.id,
+      { $set: { published: req.body.published } },
+      { new: true });
+
+    if (!updated) {
+      return res.status(404).json({ message: "Slide not found" });}
+
+    res.json({ message: "Saved", published: updated.published });
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({ message: "Invalid slide id" });
+    }
+    console.log("Error changing published:", error);
+    res.status(500).json({ message: "Error changing published" });}});
 app.put("/api/slides/:id", async function (req, res) {
   try {
     const result = buildSlideData(req.body);

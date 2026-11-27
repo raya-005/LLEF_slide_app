@@ -127,6 +127,18 @@
     max-width: 260px;
     border-radius: 6px;
     border: 1px solid #ccc;}
+  #resumeNote {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #555;}
+  #restartBtn {
+    font-size: 13px;
+    padding: 4px 10px;
+    margin-left: 6px;
+    cursor: pointer;
+    border-radius: 12px;
+    border: 1px solid #aaa;
+    background: white;}
   .keyHint {
     margin-top: 10px;
     font-size: 12px;
@@ -203,6 +215,10 @@
 <p id="jumpRow">
   <label for="jumpSelect">Go to slide:</label>
   <select id="jumpSelect"></select>
+</p>
+<p id="resumeNote" style="display: none;">
+  You continued from where you left off.
+  <button id="restartBtn" type="button">Start from the first slide</button>
 </p>
 <button id="speakBtn">🔊 Replay Audio</button>
 <p class="keyHint">Keyboard: ← → change slide, Space or ↓ shows the next part.</p>
