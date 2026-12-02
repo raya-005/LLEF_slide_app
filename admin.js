@@ -1,5 +1,4 @@
 const API_URL = "https://llef-slide-app.onrender.com";
-
 let editingId = null;
 let simplePicker = null;
 let allSlides = [];
@@ -8,8 +7,8 @@ let allAnswers = [];
 function showMessage(text, color) {
   const messageBox = document.getElementById("message");
   messageBox.textContent = text;
-  messageBox.style.color = color;
-}
+  messageBox.style.color = color;}
+
 function compressImage(file) {
   return new Promise(function (resolve, reject) {
     const reader = new FileReader();
@@ -25,35 +24,28 @@ function compressImage(file) {
         if (width > maxSize || height > maxSize) {
           const scale = maxSize / Math.max(width, height);
           width = Math.round(width * scale);
-          height = Math.round(height * scale);
-        }
+          height = Math.round(height * scale);}
 
         const canvas = document.createElement("canvas");
         canvas.width = width;
         canvas.height = height;
-
         const ctx = canvas.getContext("2d");
 
         ctx.fillStyle = "#ffffff";
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
 
-        resolve(canvas.toDataURL("image/jpeg", 0.8));
-      };
+        resolve(canvas.toDataURL("image/jpeg", 0.8));};
 
       img.onerror = function () {
-        reject(new Error("Could not read this image."));
-      };
-
-      img.src = reader.result;
-    };
+        reject(new Error("Could not read this image."));};
+      img.src = reader.result;};
 
     reader.onerror = function () {
-      reject(new Error("Could not read this file."));
-    };
+      reject(new Error("Could not read this file."));};
 
-    reader.readAsDataURL(file);
-  });}
+    reader.readAsDataURL(file);});}
+
 function createImagePicker(initialValues) {
   const MAX_IMAGES = 6;
   let images = [];
@@ -116,8 +108,9 @@ function createImagePicker(initialValues) {
       removeBtn.addEventListener("click", function () {
         images.splice(i, 1);
         status.textContent = "";
-        refresh();
-      });
+        refresh();});
+
+
       const leftBtn = document.createElement("button");
       leftBtn.type = "button";
       leftBtn.className = "secondary small";
@@ -135,8 +128,7 @@ function createImagePicker(initialValues) {
       rightBtn.title = "Move this image later";
       rightBtn.disabled = i === images.length - 1;
       rightBtn.addEventListener("click", function () {
-        moveImage(i, 1);
-      });
+        moveImage(i, 1);});
 
       item.appendChild(img);
       item.appendChild(label);
@@ -145,6 +137,7 @@ function createImagePicker(initialValues) {
       item.appendChild(removeBtn);
       previewBox.appendChild(item);
     }}
+
   function moveImage(index, direction) {
     const target = index + direction;
 
@@ -155,29 +148,24 @@ function createImagePicker(initialValues) {
     const moved = images[index];
     images[index] = images[target];
     images[target] = moved;
-    refresh();
-  }
+    refresh();}
 
   fileInput.addEventListener("change", function () {
     const files = Array.from(fileInput.files);
 
     if (files.length === 0) {
-      return;
-    }
+      return;}
 
     for (let i = 0; i < files.length; i++) {
       if (!files[i].type.startsWith("image/")) {
         status.textContent = "Please choose image files only (jpg, png, webp).";
         fileInput.value = "";
-        return;
-      }
-    }
+        return;}}
 
     if (images.length + files.length > MAX_IMAGES) {
       status.textContent = "Too many images. The maximum is " + MAX_IMAGES + " per slide or row.";
       fileInput.value = "";
-      return;
-    }
+      return;}
 
     status.textContent = "Processing the images...";
 
@@ -191,8 +179,7 @@ function createImagePicker(initialValues) {
       .catch(function (error) {
         status.textContent = error.message;
         fileInput.value = "";
-      });
-  });
+      });});
 
   refresh();
 
@@ -200,31 +187,26 @@ function createImagePicker(initialValues) {
     element: wrapper,
     getValue: function () {
       return images.slice();
-    }
-  };
-}
-
+    }};}
 function getSlideImages(slide) {
   if (Array.isArray(slide.images) && slide.images.length > 0) {
     return slide.images;
   }
-  return slide.image ? [slide.image] : [];
-}
+  return slide.image ? [slide.image] : [];}
 
 function getRowImages(row) {
   if (Array.isArray(row.images) && row.images.length > 0) {
     return row.images;
   }
-  return row.multimedia ? [row.multimedia] : [];
-}
+  return row.multimedia ? [row.multimedia] : [];}
 
 function mountSimplePicker(value) {
   const container = document.getElementById("s_imageBox");
   container.innerHTML = "";
 
   simplePicker = createImagePicker(value);
-  container.appendChild(simplePicker.element);
-}========
+  container.appendChild(simplePicker.element);}
+
 function toggleFields() {
   const type = document.getElementById("slideType").value;
 
@@ -234,9 +216,11 @@ function toggleFields() {
   } else {
     document.getElementById("simpleFields").style.display = "none";
     document.getElementById("vqFields").style.display = "block";
+
+  
     if (document.getElementsByClassName("rowBox").length === 0) {
-      addRow();
-    }}}
+      addRow();}}}
+
 function addRow(rowData) {
   const container = document.getElementById("rowsContainer");
   const rowNumber = container.children.length + 1;
@@ -263,6 +247,7 @@ function addRow(rowData) {
     "<button type='button' class='danger removeRowBtn'>Remove this row</button>";
 
   container.appendChild(box);
+
   const picker = createImagePicker(rowData ? getRowImages(rowData) : []);
   box.querySelector(".r_imageBox").appendChild(picker.element);
   box.imagePicker = picker;
@@ -287,6 +272,7 @@ function renumberRows() {
   for (let i = 0; i < headings.length; i++) {
     headings[i].textContent = "Row " + (i + 1);
   }}
+
 function collectRows() {
   const boxes = document.getElementsByClassName("rowBox");
   const rows = [];
@@ -308,7 +294,6 @@ function collectRows() {
       showMessage("Row " + (i + 1) + ": Time is required.", "red");
       return null;
     }
-  
     if (isQuestion && vd === "") {
       showMessage("Row " + (i + 1) + ": a question needs a VD (the question text).", "red");
       return null;
@@ -327,11 +312,10 @@ function collectRows() {
       time: Number(timeText),
       isQuestion: isQuestion,
       answer: answer
-    });
-  }
+    });}
 
-  return rows;
-}
+  return rows;}
+
 function saveSlide() {
   const type = document.getElementById("slideType").value;
   const title = document.getElementById("title").value.trim();
@@ -346,8 +330,7 @@ function saveSlide() {
 
     if (title === "") {
       showMessage("Title is required for a simple slide.", "red");
-      return;
-    }
+      return;}
 
     if (text === "" && vd === "" && images.length === 0 && video === "") {
       showMessage("Add some text, a VD, an image or a video link.", "red");
@@ -355,8 +338,7 @@ function saveSlide() {
     }
     if (timeText === "") {
       showMessage("Time is required.", "red");
-      return;
-    }
+      return;}
 
     slideData = {
       type: "simple",
@@ -372,24 +354,21 @@ function saveSlide() {
     const rows = collectRows();
 
     if (rows === null) {
-      return;
-    }
+      return;}
     if (rows.length === 0) {
       showMessage("Add at least one row.", "red");
-      return;
-    }
+      return;}
 
     slideData = {
       type: "vq",
       published: document.getElementById("published").checked,
       title: title,
-      rows: rows
-    };
-  }
+      rows: rows};}
 
   const isEditing = editingId !== null;
   const url = isEditing ? API_URL + "/api/slides/" + editingId : API_URL + "/api/slides";
   const method = isEditing ? "PUT" : "POST";
+
   const saveBtn = document.getElementById("saveBtn");
   saveBtn.disabled = true;
 
@@ -408,16 +387,14 @@ function saveSlide() {
           throw new Error(data.message || "Could not save the slide");
         }
         return data;
-      });
-    })
+      });})
     .then(function () {
       if (isEditing) {
         exitEditMode();
         showMessage("Slide updated!", "green");
       } else {
         clearForm();
-        showMessage("Slide saved!", "green");
-      }
+        showMessage("Slide saved!", "green");}
       loadSlideList();
     })
     .catch(function (error) {
@@ -426,6 +403,7 @@ function saveSlide() {
     .finally(function () {
       saveBtn.disabled = false;
     });}
+
 function resetFields() {
   document.getElementById("title").value = "";
   document.getElementById("published").checked = true;
@@ -434,15 +412,14 @@ function resetFields() {
   document.getElementById("s_video").value = "";
   document.getElementById("s_time").value = "";
   document.getElementById("rowsContainer").innerHTML = "";
-  mountSimplePicker("");
-}
+  mountSimplePicker("");}
 
 function clearForm() {
   resetFields();
 
   if (document.getElementById("slideType").value === "vq") {
-    addRow();
-  }}
+    addRow();}}
+
 function startEdit(slide) {
   editingId = slide._id;
 
@@ -462,12 +439,9 @@ function startEdit(slide) {
     document.getElementById("s_time").value = slide.time;
     mountSimplePicker(getSlideImages(slide));
   } else {
-  
     document.getElementById("rowsContainer").innerHTML = "";
     for (let i = 0; i < slide.rows.length; i++) {
-      addRow(slide.rows[i]);
-    }
-  }
+      addRow(slide.rows[i]);}}
 
   const banner = document.getElementById("editBanner");
   banner.textContent = "Editing: " + getSlideLabel(slide);
@@ -477,9 +451,7 @@ function startEdit(slide) {
   document.getElementById("cancelEditBtn").style.display = "inline-block";
 
   showMessage("", "");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
+  window.scrollTo({ top: 0, behavior: "smooth" });}
 function exitEditMode() {
   editingId = null;
 
@@ -487,18 +459,15 @@ function exitEditMode() {
   document.getElementById("saveBtn").textContent = "Save slide";
   document.getElementById("cancelEditBtn").style.display = "none";
 
-  clearForm();
-}
+  clearForm();}
 
 function cancelEdit() {
   exitEditMode();
-  showMessage("Edit cancelled.", "#555");
-}
+  showMessage("Edit cancelled.", "#555");}
 
 function getSlideLabel(slide) {
   if (slide.title) {
-    return slide.title;
-  }
+    return slide.title;}
 
   if (slide.rows && slide.rows.length > 0) {
     for (let i = 0; i < slide.rows.length; i++) {
@@ -511,9 +480,9 @@ function addPreviewParagraph(parent, text, className) {
   const p = document.createElement("p");
   p.textContent = text;
   if (className) {
-    p.className = className;
-  }
+    p.className = className;}
   parent.appendChild(p);}
+
 function addPreviewImage(parent, imageValue) {
   const img = document.createElement("img");
   img.className = "previewImg";
@@ -524,11 +493,10 @@ function addPreviewImage(parent, imageValue) {
     const note = document.createElement("p");
     note.className = "previewHint";
     note.textContent = "(image could not be loaded)";
-    img.replaceWith(note);
-  });
+    img.replaceWith(note);});
 
-  parent.appendChild(img);
-}
+  parent.appendChild(img);}
+
 function getVideoInfo(url) {
   let parsed;
   try {
@@ -537,8 +505,7 @@ function getVideoInfo(url) {
     return { type: "none" };
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    return { type: "none" };
-  }
+    return { type: "none" };}
 
   const host = parsed.hostname.replace(/^www\./, "").replace(/^m\./, "");
   const parts = parsed.pathname.split("/").filter(Boolean);
@@ -550,9 +517,7 @@ function getVideoInfo(url) {
     if (parts[0] === "watch") {
       id = parsed.searchParams.get("v") || "";
     } else if (parts[0] === "embed" || parts[0] === "shorts" || parts[0] === "live") {
-      id = parts[1] || "";
-    }
-  }
+      id = parts[1] || "";}}
 
   if (/^[A-Za-z0-9_-]{6,20}$/.test(id)) {
     return { type: "youtube", id: id };
@@ -560,8 +525,7 @@ function getVideoInfo(url) {
   if (/\.(mp4|webm|ogg)$/i.test(parsed.pathname)) {
     return { type: "file", url: parsed.href };
   }
-  return { type: "link", url: parsed.href };
-}
+  return { type: "link", url: parsed.href };}
 
 function addPreviewVideo(parent, url) {
   const info = getVideoInfo(url);
@@ -589,23 +553,26 @@ function addPreviewVideo(parent, url) {
     link.textContent = "Open the video";
     parent.appendChild(link);
   } else {
-    addPreviewParagraph(parent, "(the video link is not valid)", "previewHint");
-  }}
+    addPreviewParagraph(parent, "(the video link is not valid)", "previewHint");}}
+
+
 function showPreview(slide, itemElement) {
   const box = document.getElementById("slidePreview");
   box.innerHTML = "";
+
   const allItems = document.getElementsByClassName("slideItem");
   for (let i = 0; i < allItems.length; i++) {
-    allItems[i].classList.remove("selected");
-  }
+    allItems[i].classList.remove("selected");}
   itemElement.classList.add("selected");
 
   const card = document.createElement("div");
   card.className = "previewSlide";
+
   const header = document.createElement("div");
   header.className = "slideHeader";
   header.textContent = getSlideLabel(slide);
   card.appendChild(header);
+
   const body = document.createElement("div");
   body.className = "slideBody";
 
@@ -618,24 +585,20 @@ function showPreview(slide, itemElement) {
       const rowBlock = document.createElement("div");
       rowBlock.className = "rowBlock";
       if (row.vd) {
-        addPreviewParagraph(rowBlock, row.vd);
-      }
+        addPreviewParagraph(rowBlock, row.vd);}
 
       const rowImgs = getRowImages(row);
       for (let k = 0; k < rowImgs.length; k++) {
-        addPreviewImage(rowBlock, rowImgs[k]);
-      }
+        addPreviewImage(rowBlock, rowImgs[k]);}
 
       if (row.video) {
-        addPreviewVideo(rowBlock, row.video);
-      }
+        addPreviewVideo(rowBlock, row.video);}
 
       if (row.studyMaterials) {
         addPreviewParagraph(rowBlock, "Study materials: " + row.studyMaterials, "studyMaterials");
       }
 
       if (row.isQuestion) {
-     
         const input = document.createElement("input");
         input.type = "text";
         input.placeholder = "Type your answer";
@@ -645,36 +608,31 @@ function showPreview(slide, itemElement) {
         submit.type = "button";
         submit.textContent = "Submit";
         submit.disabled = true;
-
         rowBlock.appendChild(input);
         rowBlock.appendChild(submit);
-
         addPreviewParagraph(rowBlock, "Admin note: correct answer is \"" + row.answer.split("|").map(function (a) { return a.trim(); }).join("\" or \"") + "\"", "adminNote");
       }
 
       body.appendChild(rowBlock);
-      totalTime = totalTime + Number(row.time);
-    }
+      totalTime = totalTime + Number(row.time);}
   } else {
+
     if (slide.text) {
       addPreviewParagraph(body, slide.text);
     }
 
     if (slide.vd && slide.vd !== slide.text) {
-      addPreviewParagraph(body, slide.vd);
-    }
+      addPreviewParagraph(body, slide.vd);}
 
     const slideImgs = getSlideImages(slide);
     for (let k = 0; k < slideImgs.length; k++) {
-      addPreviewImage(body, slideImgs[k]);
-    }
+      addPreviewImage(body, slideImgs[k]);}
 
     if (slide.video) {
       addPreviewVideo(body, slide.video);
     }
 
-    totalTime = Number(slide.time);
-  }
+    totalTime = Number(slide.time);}
 
   card.appendChild(body);
   const roundedTime = Math.round(totalTime * 100) / 100;
@@ -684,33 +642,30 @@ function showPreview(slide, itemElement) {
   footer.textContent = "Time: " + roundedTime + " min";
   card.appendChild(footer);
 
-  box.appendChild(card);
-}
+  box.appendChild(card);}
 
 function clearPreview() {
   document.getElementById("slidePreview").innerHTML =
-    "<span class='previewHint'>No slide selected yet.</span>";
-}
+    "<span class='previewHint'>No slide selected yet.</span>";}
+    
 function findSlideLabelById(slideId) {
   if (!slideId) {
-    return "-";
-  }
+    return "-";}
 
   for (let i = 0; i < allSlides.length; i++) {
     if (allSlides[i]._id === slideId) {
-      return getSlideLabel(allSlides[i]);
-    }}
-  return "(deleted slide)";
-}
+      return getSlideLabel(allSlides[i]);}}
+
+  return "(deleted slide)";}
 function addAnswerCell(row, text, className) {
   const cell = document.createElement("td");
   cell.textContent = text;
 
   if (className) {
-    cell.className = className;
-  }
+    cell.className = className;}
 
   row.appendChild(cell);}
+
 function loadAnswers() {
   const box = document.getElementById("answersBox");
   const summary = document.getElementById("answersSummary");
@@ -723,23 +678,19 @@ function loadAnswers() {
       box.innerHTML = "";
 
       if (!Array.isArray(answers)) {
-        throw new Error("Unexpected reply from the server");
-      }
+        throw new Error("Unexpected reply from the server");}
       allAnswers = answers;
 
       if (answers.length === 0) {
         summary.textContent = "";
         box.textContent = "No answers yet.";
-        return;
-      }
+        return;}
 
       let correctCount = 0;
 
       for (let i = 0; i < answers.length; i++) {
         if (answers[i].isCorrect === true) {
-          correctCount = correctCount + 1;
-        }
-      }
+          correctCount = correctCount + 1;}}
 
       summary.textContent =
         "Total answers: " + answers.length + "  •  Correct: " + correctCount +
@@ -747,20 +698,17 @@ function loadAnswers() {
 
       const table = document.createElement("table");
       table.className = "answersTable";
-
       const headRow = document.createElement("tr");
       const headings = ["Time", "Slide", "Student's answer", "Correct answer", "Result"];
 
       for (let i = 0; i < headings.length; i++) {
         const th = document.createElement("th");
         th.textContent = headings[i];
-        headRow.appendChild(th);
-      }
+        headRow.appendChild(th);}
 
       const thead = document.createElement("thead");
       thead.appendChild(headRow);
       table.appendChild(thead);
-
       const tbody = document.createElement("tbody");
 
       for (let i = 0; i < answers.length; i++) {
@@ -771,8 +719,7 @@ function loadAnswers() {
         const date = new Date(answer.createdAt);
 
         if (!Number.isNaN(date.getTime())) {
-          timeText = date.toLocaleString();
-        }
+          timeText = date.toLocaleString();}
 
         addAnswerCell(row, timeText);
         addAnswerCell(row, findSlideLabelById(answer.slideId));
@@ -782,11 +729,9 @@ function loadAnswers() {
         if (answer.isCorrect === true) {
           addAnswerCell(row, "Correct", "answerCorrect");
         } else {
-          addAnswerCell(row, "Wrong", "answerWrong");
-        }
+          addAnswerCell(row, "Wrong", "answerWrong");}
 
-        tbody.appendChild(row);
-      }
+        tbody.appendChild(row);}
 
       table.appendChild(tbody);
       box.appendChild(table);
@@ -795,12 +740,12 @@ function loadAnswers() {
       summary.textContent = "";
       box.textContent = "Could not load the answers. Is the backend running?";
     });}
+
 function csvCell(value) {
   let text = String(value === undefined || value === null ? "" : value);
 
   if (/^[=+\-@\t\r]/.test(text)) {
-    text = "'" + text;
-  }
+    text = "'" + text;}
 
   if (/[",\r\n]/.test(text)) {
     text = "\"" + text.replace(/"/g, "\"\"") + "\"";
@@ -810,8 +755,7 @@ function csvCell(value) {
 function downloadAnswersCsv() {
   if (allAnswers.length === 0) {
     alert("There are no answers to download yet.");
-    return;
-  }
+    return;}
 
   const lines = [];
 
@@ -824,8 +768,7 @@ function downloadAnswersCsv() {
     const date = new Date(answer.createdAt);
 
     if (!Number.isNaN(date.getTime())) {
-      timeText = date.toLocaleString();
-    }
+      timeText = date.toLocaleString();}
 
     const cells = [
       timeText,
@@ -835,8 +778,7 @@ function downloadAnswersCsv() {
       answer.isCorrect === true ? "Correct" : "Wrong"
     ];
 
-    lines.push(cells.map(csvCell).join(","));
-  }
+    lines.push(cells.map(csvCell).join(","));}
 
   const csvText = "\uFEFF" + lines.join("\r\n");
   const blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
@@ -854,6 +796,7 @@ function downloadAnswersCsv() {
   document.body.removeChild(link);
 
   URL.revokeObjectURL(url);}
+
 function loadSlideList() {
   const listBox = document.getElementById("slideList");
 
@@ -869,8 +812,7 @@ function loadSlideList() {
 
       if (slides.length === 0) {
         listBox.textContent = "No slides yet.";
-        return;
-      }
+        return;}
 
       for (let i = 0; i < slides.length; i++) {
         const slide = slides[i];
@@ -918,8 +860,7 @@ function loadSlideList() {
         downBtn.title = "Move down";
         downBtn.disabled = i === slides.length - 1;
         downBtn.addEventListener("click", function () {
-          moveSlide(i, 1);
-        });
+          moveSlide(i, 1);});
 
         const isDraft = slide.published === false;
         const publishBtn = document.createElement("button");
@@ -941,17 +882,16 @@ function loadSlideList() {
         item.appendChild(label);
         item.appendChild(actions);
         listBox.appendChild(item);
-      }
-    })
+      }})
     .catch(function () {
       listBox.textContent = "Could not load slides. Is the backend running?";
     });}
+
 function moveSlide(index, direction) {
   const target = index + direction;
 
   if (target < 0 || target >= allSlides.length) {
-    return;
-  }
+    return;}
 
   const ids = allSlides.map(function (s) {
     return s._id;
@@ -970,10 +910,9 @@ function moveSlide(index, direction) {
     .then(function (response) {
       return response.json().then(function (data) {
         if (!response.ok) {
-          throw new Error(data.message || "Could not save the order.");
-        }
-      });
-    })
+          throw new Error(data.message || "Could not save the order.");}
+      });})
+
     .then(function () {
       showMessage("Order saved.", "green");
       loadSlideList();
@@ -991,21 +930,18 @@ function downloadSlidesBackup() {
   fetch(API_URL + "/api/slides")
     .then(function (response) {
       if (!response.ok) {
-        throw new Error("The server answered with status " + response.status + ".");
-      }
-      return response.json();
-    })
+        throw new Error("The server answered with status " + response.status + ".");}
+      return response.json();})
+
     .then(function (slides) {
       if (!Array.isArray(slides) || slides.length === 0) {
-        throw new Error("There are no slides to back up.");
-      }
+        throw new Error("There are no slides to back up.");}
 
       const backup = {
         app: "LLEF slide app",
         exportedAt: new Date().toISOString(),
         slideCount: slides.length,
-        slides: slides
-      };
+        slides: slides};
 
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1044,11 +980,9 @@ function cleanSlideForRestore(slide) {
     copy.rows = copy.rows.map(function (row) {
       delete row._id;
       return row;
-    });
-  }
+    });}
 
-  return copy;
-}
+  return copy;}
 async function readServerReply(response) {
   const text = await response.text();
   let data = null;
@@ -1056,15 +990,13 @@ async function readServerReply(response) {
   try {
     data = JSON.parse(text);
   } catch (e) {
-    data = null;
-  }
+    data = null;}
 
   if (!response.ok) {
     throw new Error(data && data.message ? data.message : "the server answered with status " + response.status);
   }
 
-  return data;
-}
+  return data;}
 
 async function restoreSlidesFromBackup(file) {
   const status = document.getElementById("backupStatus");
@@ -1076,21 +1008,18 @@ async function restoreSlidesFromBackup(file) {
     backup = JSON.parse(await file.text());
   } catch (e) {
     status.textContent = "This file is not a valid backup (it could not be read as JSON).";
-    return;
-  }
+    return;}
 
   if (!backup || !Array.isArray(backup.slides) || backup.slides.length === 0) {
     status.textContent = "This file has no slides in it, so nothing was changed.";
-    return;
-  }
+    return;}
 
   for (let i = 0; i < backup.slides.length; i++) {
     const s = backup.slides[i];
     if (!s || (s.type !== "simple" && s.type !== "vq") || typeof s.title !== "string") {
       status.textContent = "Slide " + (i + 1) + " in this file looks wrong, so nothing was changed.";
       return;
-    }
-  }
+    }}
 
   const sure = confirm(
     "Restore " + backup.slides.length + " slides from this backup?\n\n" +
@@ -1099,8 +1028,7 @@ async function restoreSlidesFromBackup(file) {
   );
   if (!sure) {
     status.textContent = "Restore cancelled. Nothing was changed.";
-    return;
-  }
+    return;}
 
   downloadBtn.disabled = true;
   restoreBtn.disabled = true;
@@ -1113,6 +1041,7 @@ async function restoreSlidesFromBackup(file) {
     const oldIds = (Array.isArray(currentSlides) ? currentSlides : []).map(function (s) {
       return s._id;
     });
+
     for (let i = 0; i < backup.slides.length; i++) {
       status.textContent = "Adding slide " + (i + 1) + " of " + backup.slides.length + "...";
 
@@ -1128,7 +1057,8 @@ async function restoreSlidesFromBackup(file) {
           ". The old slides were NOT deleted. " + i + " slide(s) from the backup were already added, " +
           "so you may now see some copies. Delete the copies, then try again.";
         loadSlideList();
-        return;}}
+        return;
+      }}
     let failedDeletes = 0;
     for (let i = 0; i < oldIds.length; i++) {
       status.textContent = "Removing the old slides... " + (i + 1) + " of " + oldIds.length;
@@ -1137,9 +1067,7 @@ async function restoreSlidesFromBackup(file) {
         const response = await fetch(API_URL + "/api/slides/" + oldIds[i], { method: "DELETE" });
         await readServerReply(response);
       } catch (error) {
-        failedDeletes = failedDeletes + 1;
-      }
-    }
+        failedDeletes = failedDeletes + 1;}}
 
     if (failedDeletes > 0) {
       status.textContent = "Restored " + backup.slides.length + " slides, but " + failedDeletes +
@@ -1155,37 +1083,34 @@ async function restoreSlidesFromBackup(file) {
   } finally {
     downloadBtn.disabled = false;
     restoreBtn.disabled = false;}}
+
 function setPublished(slide, value) {
   showMessage("Saving... (the server may take up to a minute to wake up)", "#555");
 
   fetch(API_URL + "/api/slides/" + slide._id + "/published", {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ published: value })
-  })
+    body: JSON.stringify({ published: value })})
+
     .then(function (response) {
       return response.json().then(function (data) {
         if (!response.ok) {
           throw new Error(data.message || "Could not change the slide.");
         }
-      });
-    })
+      }) })
     .then(function () {
       showMessage(value ? "The slide is now visible to students." : "The slide is now hidden from students (draft).", "green");
       loadSlideList();
     })
     .catch(function (error) {
       showMessage("Could not change the slide: " + error.message, "red");
-    });
-}
+    });}
 function deleteSlide(id, name) {
   const sure = confirm("Delete the slide \"" + name + "\"?");
   if (!sure) {
-    return;
-  }
+    return;}
 
   showMessage("Deleting... (the server may take up to a minute to wake up)", "#555");
-
   fetch(API_URL + "/api/slides/" + id, {
     method: "DELETE"
   })
@@ -1196,35 +1121,33 @@ function deleteSlide(id, name) {
         try {
           data = JSON.parse(text);
         } catch (e) {
-          data = null;
-        }
+          data = null;}
 
         if (!response.ok) {
           const reason = data && data.message
             ? data.message
             : "the server answered with status " + response.status;
-          throw new Error(reason);
-        }
+          throw new Error(reason);}
 
         if (data === null) {
           throw new Error("the server sent an unexpected reply (status " + response.status + "). It may still be starting up, please wait a minute and try again");
         }
 
         return data;
-      });
-    })
+      });})
+
     .then(function () {
+
       if (id === editingId) {
-        exitEditMode();
-      }
+        exitEditMode();}
+
       showMessage("Slide deleted.", "green");
-      loadSlideList();
-    })
+      loadSlideList();})
+
     .catch(function (error) {
       console.log("Delete error:", error);
       showMessage("Could not delete the slide: " + error.message, "red");
-    });
-}
+    });}
 
 document.getElementById("slideType").addEventListener("change", toggleFields);
 document.getElementById("addRowBtn").addEventListener("click", function () {
@@ -1245,8 +1168,7 @@ document.getElementById("restoreFileInput").addEventListener("change", function 
 
   if (file) {
     restoreSlidesFromBackup(file);
-  }
-});
+  }});
 mountSimplePicker("");
 toggleFields();
 loadSlideList();

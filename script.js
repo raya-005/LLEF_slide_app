@@ -7,29 +7,25 @@ let partIndex = -1;
 const SHOW_ONLY_CURRENT_ROW = true;
 function escapeHtml(text) {
   if (text === undefined || text === null) {
-    return "";
-  }
+    return "";}
 
   return String(text)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+    .replace(/'/g, "&#39;");}
 function normalizeAnswer(text) {
   return String(text || "")
     .trim()
     .replace(/\s+/g, " ")
-    .toLowerCase();
-}
+    .toLowerCase();}
 function splitAnswers(correctAnswer) {
   return String(correctAnswer || "")
     .split("|")
     .map(normalizeAnswer)
     .filter(function (a) {
-      return a !== "";});
-}
+      return a !== "";});}
 function formatCorrectAnswers(correctAnswer) {
   return String(correctAnswer || "")
     .split("|")
@@ -63,8 +59,7 @@ function loadSlides() {
         "<div class='slideHeader'></div>" +
         "<div class='slideBody'><p>Could not load slides from the server. Please refresh the page and try again.</p></div>" +
         "<div class='slideFooter'></div>";
-    });
-}
+    });}
 
 function getHeaderTitle(slide) {
   if (slide.title) {
@@ -74,10 +69,7 @@ function getHeaderTitle(slide) {
   if (slide.type === "vq") {
     for (let i = 0; i < slide.rows.length; i++) {
       if (slide.rows[i].wd) {
-        return slide.rows[i].wd;
-      }
-    }
-  }
+        return slide.rows[i].wd;}}}
 
   return "";
 }
@@ -114,8 +106,7 @@ function getVideoInfo(url) {
       id = parsed.searchParams.get("v") || "";
     } else if (pathParts[0] === "embed" || pathParts[0] === "shorts" || pathParts[0] === "live") {
       id = pathParts[1] || "";
-    }
-  }
+    }}
 
   if (/^[A-Za-z0-9_-]{6,20}$/.test(id)) {
     return { type: "youtube", id: id };
@@ -158,8 +149,7 @@ function buildPartsForSlide(slide) {
           time: Number(row.time),
           isQuestion: row.isQuestion,
           answer: row.answer
-        });
-      }
+        });}
 
       const rowImages = getRowImages(row);
       if (rowImages.length > 0) {
@@ -168,8 +158,7 @@ function buildPartsForSlide(slide) {
           startsRow: !hasText,
           images: rowImages,
           time: hasText ? 0 : Number(row.time)
-        });
-      }
+        });}
 
       if (row.video) {
         parts.push({
@@ -177,9 +166,7 @@ function buildPartsForSlide(slide) {
           startsRow: !hasText && rowImages.length === 0,
           video: row.video,
           time: (hasText || rowImages.length > 0) ? 0 : Number(row.time)
-        });
-      }
-    }
+        });}}
   } else {
     const hasText = Boolean(slide.text) || Boolean(slide.vd);
 
@@ -211,37 +198,31 @@ function buildPartsForSlide(slide) {
 
   return parts;}
 function getSpokenText(part) {
-  return part.vd || part.simpleText || "";
-}
+  return part.vd || part.simpleText || "";}
 
 function readSavedSlideId() {
   try {
     return localStorage.getItem(LAST_SLIDE_KEY);
   } catch (e) {
-    return null;
-  }
-}
+    return null;}}
+
 function saveSlideId(id) {
   try {
     localStorage.setItem(LAST_SLIDE_KEY, id);
-  } catch (e) {
+  } catch (e) {}}
 
-  }}
 function resumeFromSavedSlide() {
   const savedId = readSavedSlideId();
 
   if (!savedId) {
-    return;
-  }
+    return;}
 
   for (let i = 1; i < slides.length; i++) {
     if (slides[i]._id === savedId) {
       currentIndex = i;
       resumeNoteState = 1;
-      return;
-    }
-  }
-}
+      return;}}}
+
 function buildJumpList() {
   const select = document.getElementById("jumpSelect");
   select.innerHTML = "";
@@ -251,8 +232,7 @@ function buildJumpList() {
     option.value = String(i);
     option.textContent = (i + 1) + ". " + getHeaderTitle(slides[i]);
     select.appendChild(option);
-  }
-}
+  }}
 
 function updateNavigation() {
   const total = slides.length;
@@ -261,8 +241,7 @@ function updateNavigation() {
   document.getElementById("progressFill").style.width = percent + "%";
   document.getElementById("jumpSelect").value = String(currentIndex);
   document.getElementById("prevBtn").disabled = currentIndex <= 0;
-  document.getElementById("nextBtn").disabled = currentIndex >= total - 1;
-}
+  document.getElementById("nextBtn").disabled = currentIndex >= total - 1;}
 
 function showSlide() {
   const slide = slides[currentIndex];
@@ -294,11 +273,9 @@ function showSlide() {
   partIndex = -1;}
 function revealNextPart() {
   if (partIndex >= currentParts.length - 1) {
-    return;
-  }
+    return;}
 
   partIndex = partIndex + 1;
-
   const part = currentParts[partIndex];
   const uniqueId = currentIndex + "_" + partIndex;
   const bodyContent = document.getElementById("slideBodyContent");
@@ -307,7 +284,6 @@ function revealNextPart() {
   }
 
   let partHTML = "<div class='rowBlock'>";
-
   if (part.kind === "text") {
     if (part.simpleText) {
       partHTML = partHTML + "<p class='partText'>" + escapeHtml(part.simpleText) + "</p>";}
@@ -328,12 +304,10 @@ function revealNextPart() {
     for (let k = 0; k < part.images.length; k++) {
       partHTML = partHTML + "<img src='" + escapeHtml(part.images[k]) + "' style='max-height:320px; max-width:100%; object-fit:contain;'>";
     }
-    partHTML = partHTML + "</div>";
-  }
+    partHTML = partHTML + "</div>";}
 
   if (part.kind === "video") {
-    partHTML = partHTML + buildVideoHTML(part.video);
-  }
+    partHTML = partHTML + buildVideoHTML(part.video);}
 
   partHTML = partHTML + "</div>";
   bodyContent.insertAdjacentHTML("beforeend", partHTML);
@@ -367,12 +341,9 @@ function revealNextPart() {
     totalTime = totalTime + currentParts[i].time;
   }
   totalTime = Math.round(totalTime * 100) / 100;
-
   let footerText = "Time: " + totalTime + " min";
-
   if (partIndex < currentParts.length - 1) {
-    footerText = footerText + "  •  Click for more";
-  }
+    footerText = footerText + "  •  Click for more";}
 
   document.getElementById("slideFooterContent").textContent = footerText;
 }
@@ -381,11 +352,9 @@ function checkAnswer(uniqueId, correctAnswer) {
   const responseText = document.getElementById("vqResponse_" + uniqueId);
   const studentAnswer = inputBox.value.trim();
   const cleanCorrectAnswer = String(correctAnswer || "").trim();
-
   if (studentAnswer === "") {
     alert("Please type an answer first.");
-    return;
-  }
+    return;}
 
   let isCorrect;
 
@@ -396,8 +365,7 @@ function checkAnswer(uniqueId, correctAnswer) {
   } else {
     responseText.textContent = "Wrong. Correct answer: " + formatCorrectAnswers(cleanCorrectAnswer);
     responseText.style.color = "red";
-    isCorrect = false;
-  }
+    isCorrect = false;}
 
   saveAnswerToBackend(uniqueId, studentAnswer, cleanCorrectAnswer, isCorrect);
 }
@@ -407,8 +375,7 @@ function saveAnswerToBackend(uniqueId, studentAnswer, correctAnswer, isCorrect) 
   fetch("https://llef-slide-app.onrender.com/api/answers", {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
-    },
+      "Content-Type": "application/json"},
     body: JSON.stringify({
       slideId: currentSlide ? currentSlide._id : "",
       questionId: uniqueId,
@@ -437,7 +404,6 @@ function goPrev() {
     showSlide();}}
 function speakText(text) {
   speechSynthesis.cancel();
-
   const speech = new SpeechSynthesisUtterance(text);
   speechSynthesis.speak(speech);}
 function playAudio() {
@@ -464,14 +430,11 @@ document.getElementById("jumpSelect").addEventListener("change", function (event
 });
 document.addEventListener("keydown", function (event) {
   if (event.ctrlKey || event.altKey || event.metaKey) {
-    return;
-  }
+    return;}
 
   const tag = event.target && event.target.tagName ? event.target.tagName : "";
-
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
-    return;
-  }
+    return;}
 
   if (event.key === "ArrowRight") {
     goNext();
@@ -480,8 +443,7 @@ document.addEventListener("keydown", function (event) {
   } else if ((event.key === " " || event.key === "ArrowDown") && tag !== "BUTTON") {
     event.preventDefault();
     revealNextPart();
-  }
-});
+  }});
 
 document.getElementById("restartBtn").addEventListener("click", function () {
   currentIndex = 0;
